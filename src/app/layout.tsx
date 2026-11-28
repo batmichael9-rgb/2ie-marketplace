@@ -25,6 +25,9 @@ export const metadata: Metadata = {
     "Commande et réserve auprès des commerçants de l'Institut 2iE : repas, matériel scolaire, téléphones, ordinateurs, vêtements et parfums.",
   applicationName: "2iE Market",
   manifest: "/manifest.json",
+ verification: {
+    google: "sJkZ3h_wmnRVTpnjE3S6k1KLFMjHVvw7GUyKVlQ_f_0",
+  },
   // iOS n'utilise pas le manifest pour l'installation : ces balises permettent
   // « Sur l'écran d'accueil » puis un lancement en plein écran sans barre Safari.
   appleWebApp: {
