@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import "./globals.css";
 import { getCurrentUser } from "@/lib/auth";
-import { appUrl } from "@/lib/domain";
+import { appUrl, PRODUCTION_APP_URL } from "@/lib/domain";
 import { HeaderActions } from "@/components/header-actions";
 import { MobileNav } from "@/components/mobile-nav";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
@@ -15,14 +15,39 @@ import { countUnreadMessages } from "@/lib/messages";
 // Applique le thème avant le premier rendu pour éviter un flash blanc.
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("2ie-market-theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
 
+const SITE_URL = PRODUCTION_APP_URL;
+const SITE_TITLE = "2iE Market — la marketplace du campus";
+const SITE_DESCRIPTION =
+  "2iE Market : la marketplace des étudiants de l'Institut 2iE (Ouagadougou et Kamboinsé) pour commander et réserver auprès des commerçants du campus : repas, matériel scolaire, téléphones, ordinateurs, vêtements et parfums.";
+
+// Balisage JSON-LD WebSite : aide Google à associer le nom officiel
+// « 2iE Market » (et son alias « 2ie market ») au domaine. Les données sont
+// statiques ; `<` est échappé pour ne jamais pouvoir fermer la balise script.
+const WEBSITE_JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "2iE Market",
+  alternateName: "2ie market",
+  url: SITE_URL,
+  inLanguage: "fr-BF",
+  description: SITE_DESCRIPTION,
+}).replace(/</g, "\\u003c");
+
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: "2iE Market — la marketplace du campus",
+    default: SITE_TITLE,
     template: "%s · 2iE Market",
   },
-  description:
-    "Commande et réserve auprès des commerçants de l'Institut 2iE : repas, matériel scolaire, téléphones, ordinateurs, vêtements et parfums.",
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "2iE Market",
+    "2ie marketplace",
+    "Institut 2iE",
+    "Ouagadougou",
+    "Kamboinsé",
+    "marketplace étudiante Burkina Faso",
+  ],
   applicationName: "2iE Market",
   manifest: "/manifest.json",
  verification: {
@@ -44,14 +69,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_BF",
     siteName: "2iE Market",
-    title: "2iE Market — la marketplace du campus",
-    description: "Les commerçants de 2iE, réunis au même endroit.",
+    url: SITE_URL,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [{ url: "/logo.jpg", width: 2048, height: 2048, alt: "2iE Market" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "2iE Market — la marketplace du campus",
-    description: "Les commerçants de 2iE, réunis au même endroit.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ["/logo.jpg"],
   },
 };
@@ -75,6 +101,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="fr" suppressHydrationWarning className="w-full max-w-full overflow-x-hidden">
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: WEBSITE_JSON_LD }}
+        />
       </head>
       <body className="flex min-h-dvh w-full max-w-full flex-col overflow-x-hidden">
         <ThemeProvider>
